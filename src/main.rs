@@ -1,8 +1,6 @@
 use crossterm::event::{self, Event, KeyCode, KeyModifiers, MouseEventKind};
 use crossterm::terminal::enable_raw_mode;
 use ratatui::widgets::ListDirection;
-use std::fs::OpenOptions;
-use std::io::Write;
 use ratatui::{
     layout::{Constraint, Direction, Layout, Rect},
     prelude::Alignment,

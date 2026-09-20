@@ -3,8 +3,6 @@ name = "stopwatch"
 version = "0.1.0"
 edition = "2021"
 
-# See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
-
 [profile.dev]
 incremental = true
 
@@ -15,10 +13,10 @@ lto = true
 incremental = true
 
 [dependencies]
-tokio = { version = "1.51.1", features = ["full"] }
+tokio = { version = "1.53.1", features = ["full"] }
 crossterm = "0.29.0"
-ratatui = "0.30.0"
+ratatui = "0.30.2"
 
-serde = { version = "1.0.228", features = ["derive"] }
+serde = { version = "1.0.229", features = ["derive"] }
 toml = "1.1.2"
 #futures = "0.3.32"

@@ -4,7 +4,7 @@ use std::sync::{Mutex, LazyLock};
 pub struct DebugLog {
     debug_msg_list: VecDeque<String>,
     capacity: usize,
-    count: u8 // number to show in which place that debug log entry occured
+    count: u32 // number to show in which place that debug log entry occured
 }
 
 impl DebugLog {
