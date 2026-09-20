@@ -14,6 +14,7 @@ use std::env;
 use std::fs;
 use std::path::PathBuf;
 use std::sync::Arc;
+use std::thread::sleep;
 use std::time::{SystemTime, UNIX_EPOCH};
 use tokio::sync::Mutex;
 use tokio::{signal, time};
@@ -535,7 +536,7 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
 
     'main_loop: loop {
         interval.tick().await;
-        // Snapshot timer states for rendering
+        // snapshot timer states for rendering
         let mut time_snapshots = Vec::new();
         for timer in &state.timers {
             let time_guard = timer.timer_state.lock().await;
@@ -604,18 +605,21 @@ async fn main() -> Result<(), Box<dyn std::error::Error>> {
                     match key.code {
                         KeyCode::Char('q') if key.modifiers.contains(KeyModifiers::CONTROL) => {
                             'confirm_loop: loop {
+                                tokio::time::sleep(Duration::from_millis(30)).await;
                                 terminal.draw(|frame| {
                                     draw_confirmation_prompt(frame);
                                 })?;
-                                if let Event::Key(key) = event::read()? {
-                                    match key.code {
-                                        KeyCode::Char('y') => {
-                                            state.save_to_disk().await; // save state and quit
-                                            break 'main_loop;
+                                if crossterm::event::poll(Duration::ZERO)? {
+                                    if let Event::Key(key) = event::read()? {
+                                        match key.code {
+                                            KeyCode::Char('y') => {
+                                                state.save_to_disk().await; // save state and quit
+                                                break 'main_loop;
+                                            }
+                                            KeyCode::Char('n') => break 'confirm_loop,
+                                            _ => continue,
                                         }
-                                        KeyCode::Char('n') => break 'confirm_loop,
-                                        _ => continue,
-                                    }
+                                    }   
                                 }
                             }
                         }
