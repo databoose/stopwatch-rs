@@ -13,8 +13,6 @@ lto = true
 incremental = true
 
 [dependencies]
-# "tokio" feature is required for `iced::time::every` in 0.14.
 iced = { version = "0.14", features = ["tokio"] }
-
 serde = { version = "1.0.229", features = ["derive"] }
 toml = "1.1.2"

@@ -269,7 +269,7 @@ impl State {
             editing: None,
             input_buffer: String::new(),
             confirm: None,
-            save_interval_seconds: 180, // autosave every 3 minutes
+            save_interval_seconds: 60,
             last_save_time: Time::current_unix_time(),
         };
 
@@ -614,7 +614,6 @@ fn update(state: &mut State, message: Message) -> Task<Message> {
             None => Task::none(),
         },
         Message::CloseRequested(id) => {
-            // save on window close (the X button)
             let _ = state.save_to_disk();
             window::close(id)
         }
@@ -707,7 +706,7 @@ fn subscription(_state: &State) -> Subscription<Message> {
             }
             _ => Message::Noop,
         }),
-        window::close_events().map(Message::CloseRequested),
+        window::close_requests().map(Message::CloseRequested),
     ])
 }
 
@@ -892,8 +891,7 @@ fn truncate(s: &str, max: usize) -> String {
     }
 }
 
-// Mirrors `get_layout_areas`: 1 -> full, 2 -> horizontal split,
-// otherwise ceil(sqrt(n)) columns with the last row stretching to fill.
+// 1 -> full, 2 -> horizontal split
 fn timer_grid(state: &State) -> Element<'_, Message> {
     let n = state.current_tab().timers.len();
 
@@ -945,7 +943,7 @@ fn timer_cell(state: &State, index: usize) -> Element<'_, Message> {
             let t = &timer.time;
             let time_str = format!("{}d:{}h:{}m:{}s", t.days, t.hour, t.minute, t.second);
             let mut col = column![text(time_str)
-                .size(30.0)
+                .size(26.0)
                 .font(Font::MONOSPACE)
                 .color(TEXT_GRAY)]
             .spacing(8.0)
@@ -954,7 +952,7 @@ fn timer_cell(state: &State, index: usize) -> Element<'_, Message> {
             if let Some(label) = &timer.label {
                 col = col.push(
                     text(label.clone())
-                        .size(16.0)
+                        .size(23.0)
                         .color(TEXT_GRAY)
                         .width(Length::Fill)
                         .align_x(Alignment::Center)
